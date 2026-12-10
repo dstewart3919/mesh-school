@@ -235,6 +235,12 @@ export const SHADERS: ShaderInfo[] = [
     name: "Velvet",
     blurb: "The facing side stays dull. The sheen shows up where the cloth turns away, the opposite of a shiny ball.",
   },
+  {
+    id: "enhance",
+    group: "surface",
+    name: "Enhance",
+    blurb: "Each pixel is compared with its neighbors. The difference is pushed so edges and grain look sharper. The net does not gain triangles.",
+  },
 ];
 
 export const SHADER_INDEX: Record<ShaderId, number> = SHADERS.reduce(
@@ -262,6 +268,7 @@ export const EMISSIVE_SHADERS = new Set<ShaderId>([
   "sand",
   "water",
   "snow",
+  "enhance",
 ]);
 
 const SOFT_SHADERS = new Set<ShaderId>([
@@ -584,6 +591,11 @@ const EFFECT_LESSON: Record<ShaderId, Lesson | null> = {
     kicker: "Sheen",
     title: "Dull in front, bright at the edge",
     body: "Cloth fibers scatter at a grazing angle. The facing pixels stay dark on purpose. A shiny highlight in the middle would be metal, not velvet.",
+  },
+  enhance: {
+    kicker: "Enhance",
+    title: "Sharper pixels, same net",
+    body: "A small blur is subtracted from the sticker. What is left is the edge. Adding that edge back is an unsharp mask. A wider blur adds local contrast, the way a photo enhance pass does. No new triangles are made.",
   },
 };
 

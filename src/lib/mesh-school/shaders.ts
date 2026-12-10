@@ -444,6 +444,31 @@ void main() {
     color = albedo * (0.12 + ndotl * 0.28 * atten);
     color += vec3(0.72, 0.12, 0.18) * fres * 1.45;
     alpha = uOpacity;
+  } else if (uMode > 35.5 && uMode < 36.5) {
+    vec3 sharp = albedo;
+    float edge = 0.0;
+    if (uUseColor > 0.5) {
+      vec2 texel = vec2(1.6 / 512.0);
+      vec3 cL = texture2D(uColor, uv + vec2(texel.x, 0.0)).rgb;
+      vec3 cR = texture2D(uColor, uv - vec2(texel.x, 0.0)).rgb;
+      vec3 cU = texture2D(uColor, uv + vec2(0.0, texel.y)).rgb;
+      vec3 cD = texture2D(uColor, uv - vec2(0.0, texel.y)).rgb;
+      vec3 fine = albedo - (cL + cR + cU + cD) * 0.25;
+      vec2 wide = texel * 7.0;
+      vec3 soft = (
+        texture2D(uColor, uv + vec2(wide.x, wide.y)).rgb +
+        texture2D(uColor, uv + vec2(-wide.x, wide.y)).rgb +
+        texture2D(uColor, uv + vec2(wide.x, -wide.y)).rgb +
+        texture2D(uColor, uv + vec2(-wide.x, -wide.y)).rgb
+      ) * 0.25;
+      sharp = clamp(albedo + fine * 1.85 + (albedo - soft) * 0.62, 0.0, 1.6);
+      sharp = clamp(mix(vec3(0.5), sharp, 1.16), 0.0, 1.6);
+      edge = length(fine);
+    }
+    color = sharp * (ambientCol + lampCol * ndotl * atten * 1.05);
+    color += lampCol * spec * 1.2;
+    color += vec3(1.15, 0.96, 0.72) * smoothstep(0.035, 0.16, edge) * 0.42;
+    alpha = uOpacity;
   }
 
   if (uMaskPass > 0.5) {

@@ -36,7 +36,8 @@ export type ShaderId =
   | "water"
   | "jelly"
   | "snow"
-  | "velvet";
+  | "velvet"
+  | "enhance";
 export type AuraId = "off" | "embers" | "smoke" | "sparks" | "dust" | "rain" | "ribbon";
 export type TextureStyle =
   | "checker"
